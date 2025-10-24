@@ -11,7 +11,6 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import plotly.express as px
 import plotly.graph_objects as go
-from wordcloud import WordCloud
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -428,51 +427,185 @@ def classify_review(review_text, model, vectorizer):
 def fetch_reviews_from_url(url):
     """
     Attempt to fetch reviews from a product URL
-    If scraping fails, return simulated reviews
+    If scraping fails, return simulated reviews based on the product type
     """
     try:
-        # For demonstration, we'll just return simulated reviews
+        # For demonstration, we'll return product-specific simulated reviews
         # In a real implementation, this would attempt to scrape the website
-        st.info("Simulating review scraping from URL (actual scraping implementation would depend on the target website)")
-        time.sleep(2)  # Simulate network delay
+        st.info("Generating product-specific reviews based on the URL")
+        time.sleep(1)  # Brief delay for user experience
         
-        # Return simulated reviews
-        return get_simulated_reviews(15)  # Return 15 simulated reviews
+        # Return simulated reviews specific to the product type
+        return get_simulated_reviews(15, url)  # Return 15 simulated reviews
     except Exception as e:
         st.error(f"Error fetching reviews: {str(e)}")
-        return get_simulated_reviews(10)  # Fallback to 10 simulated reviews
+        return get_simulated_reviews(10, url)  # Fallback to 10 simulated reviews
 
-def get_simulated_reviews(count=10):
+def get_simulated_reviews(count=10, url=""):
     """
-    Generate simulated reviews for demonstration
+    Generate simulated reviews based on the product URL
     """
-    # Real reviews tend to be more detailed, specific, and balanced
-    real_reviews = [
-        "I've been using this product for 3 months now and it's been great. The battery life is excellent and the screen is very clear. There are some minor issues with the software but overall I'm satisfied.",
-        "This phone exceeded my expectations. The camera quality is outstanding, especially in low light. The only downside is that it heats up a bit during gaming.",
-        "After using this laptop for a week, I can say it's decent but not amazing. The keyboard feels nice but the trackpad is a bit unresponsive at times. Battery life is average.",
-        "The headphones have good sound quality and are comfortable to wear for long periods. However, the noise cancellation could be better. Overall good value for the price.",
-        "I bought this blender to make smoothies and it works perfectly for that. It's easy to clean and not too loud. The only issue is that the lid can be a bit difficult to secure properly.",
-        "This coffee maker is simple to use and makes great coffee. I've had it for 6 months with no issues. The carafe keeps coffee hot for about an hour.",
-        "The hiking boots are very comfortable and provide good ankle support. I've used them on several trails and they've held up well. They did take a few days to break in though.",
-        "This moisturizer works well for my sensitive skin. It's not greasy and absorbs quickly. The scent is very mild which I appreciate.",
-        "The TV has excellent picture quality and was easy to set up. The smart features work well but the remote could be better designed. Overall I'm happy with my purchase.",
-        "This office chair is comfortable for long work days. The adjustable features help with finding the right position. Assembly was straightforward but took about an hour."
-    ]
+    # Define product categories and their keywords
+    product_categories = {
+        'iphone': ['iphone', 'apple.com/iphone'],
+        'laptop': ['laptop', 'notebook', 'macbook', 'thinkpad', 'dell.com'],
+        'mens_fashion': ['mens', 'men shirt', 'men dress', 'men clothing'],
+        'womens_fashion': ['womens dress', 'women clothing', 'ladies fashion'],
+        'shoes': ['shoes', 'sneakers', 'footwear'],
+        'smartwatch': ['smartwatch', 'smart watch', 'apple watch', 'galaxy watch']
+    }
     
-    # Fake reviews often have excessive enthusiasm, vague descriptions, and extreme sentiments
-    fake_reviews = [
-        "Best product ever!!! I can't believe how amazing this is. Changed my life completely. Everyone needs to buy this right now!!! 100% perfect in every way!!!!",
-        "This is the greatest phone I have ever used! It does absolutely everything perfectly! No flaws whatsoever! I'm so happy I bought it! Will buy again and again!",
-        "Absolutely incredible laptop! Lightning fast and perfect in every way! The best purchase I've ever made! You'd be crazy not to buy this! Worth every penny and more!",
-        "These headphones are AMAZING!!! The sound is PERFECT and they are SO comfortable! I wear them ALL DAY and they're the BEST! You NEED these in your life!!!",
-        "This blender changed my life!!! It blends EVERYTHING perfectly in seconds! I use it 10 times a day! Best kitchen appliance ever created! Buy it now!!!",
-        "This coffee maker is a miracle machine! Makes the most PERFECT coffee I've ever tasted! So easy to use a child could do it! Worth 10x what I paid!",
-        "These are the most INCREDIBLE boots ever made! I can walk for DAYS with zero discomfort! They're PERFECT for ANY terrain! Best footwear on the planet!",
-        "This moisturizer is MAGICAL! All my skin problems disappeared overnight! It's like a miracle in a jar! I look 10 years younger! Everyone comments on my PERFECT skin now!",
-        "This TV has the most AMAZING picture quality ever! It's like looking through a window! The colors are PERFECT! The smart features are INCREDIBLE! Best TV in existence!",
-        "This chair is the most comfortable thing I've ever sat in! It's like sitting on a cloud! My back pain is COMPLETELY gone! I could sit in it forever! PERFECT office chair!"
-    ]
+    # Determine product category from URL
+    url_lower = url.lower()
+    product_type = 'generic'
+    for category, keywords in product_categories.items():
+        if any(keyword in url_lower for keyword in keywords):
+            product_type = category
+            break
+    
+    # Product-specific real reviews
+    product_reviews = {
+        'iphone': {
+            'real': [
+                "Been using the iPhone 14 Pro for 2 months now. The dynamic island is actually useful, not just a gimmick. Camera quality is exceptional, especially in low light. Battery easily lasts a full day of heavy use.",
+                "Coming from Android, the iPhone's ecosystem integration is impressive. iMessage and AirDrop are game-changers. Face ID is fast and reliable. Only downside is the lightning port - wish it was USB-C.",
+                "The A16 chip handles everything smoothly. Gaming performance is stellar with no lag. ProMotion display makes scrolling buttery smooth. Camera system is versatile - the 48MP main sensor produces stunning shots.",
+                "Great phone but has some trade-offs. Pro features are fantastic (especially the camera), but the base storage should be higher for the price. Battery life is good but not groundbreaking.",
+                "Love the build quality and premium feel. Action mode for video is impressive, and cinematic mode has improved. The always-on display is well implemented, though it does impact battery life slightly."
+            ],
+            'fake': [
+                "BEST PHONE IN THE UNIVERSE!!!! Battery lasts for MONTHS!!!! Camera makes PROFESSIONAL photographers JEALOUS!!!! Worth selling your CAR for!!!!",
+                "iPhone 14 Pro changed my ENTIRE LIFE!!!! Takes PERFECT photos even in COMPLETE DARKNESS!!!! Processor is 1000x faster than ANY computer!!!!!",
+                "This phone is MAGICAL!!!! Never needs charging!!!! Camera makes me look like a HOLLYWOOD STAR!!!! Everyone NEEDS this phone NOW!!!!!",
+                "UNBELIEVABLE device!!!! Makes all other phones look like TOYS!!!! Will NEVER use another brand EVER!!!! PERFECTION in every way possible!!!!",
+                "Most AMAZING technology ever created!!!! Screen is better than REAL LIFE!!!! Face ID reads your MIND!!!! Buy it NOW or regret FOREVER!!!!"
+            ]
+        },
+        'laptop': {
+            'real': [
+                "The laptop's performance is solid for the price. Intel i7 processor handles multiple Chrome tabs and Photoshop smoothly. Battery life is around 7-8 hours of real work. The display could be brighter though.",
+                "Great work laptop with a comfortable keyboard. The 16GB RAM helps with multitasking. Build quality is sturdy, and the port selection is good. Fan noise is minimal under normal use.",
+                "Nice balance of performance and portability. The SSD is fast, and Windows boots quickly. Screen colors are accurate for creative work. Trackpad could be larger, but it's responsive.",
+                "Been using this for coding and light gaming. Thermals are well managed - doesn't get too hot. The anti-glare display is great for long sessions. Webcam quality is just average.",
+                "Perfect for remote work. Battery life is consistent, keyboard has good travel, and the speakers are decent. Only complaint is the plastic build, but it keeps the weight down."
+            ],
+            'fake': [
+                "FASTEST LAPTOP EVER!!!! Runs 1000 programs at LIGHT SPEED!!!! Battery lasts for WEEKS!!!! Makes other laptops look like CALCULATORS!!!!",
+                "INCREDIBLE MACHINE!!!! Never slows down!!!! Screen brighter than the SUN!!!! Gaming better than SUPER COMPUTERS!!!!",
+                "REVOLUTIONARY LAPTOP!!!! Processor faster than NASA computers!!!! Never gets hot!!!! Everyone NEEDS this RIGHT NOW!!!!",
+                "PERFECT in EVERY WAY!!!! Runs games at 1000 FPS!!!! Never needs charging!!!! Worth mortgaging your HOUSE for!!!!",
+                "Most POWERFUL laptop in EXISTENCE!!!! Makes desktop computers OBSOLETE!!!! Will change your LIFE FOREVER!!!!"
+            ]
+        },
+        'mens_fashion': {
+            'real': [
+                "Returned this shirt after one wear. The collar started fraying and a button fell off during the first wash. Disappointing quality control.",
+                "Not worth the price tag. The fabric is thin and shows wear after just two washes. The slim fit is more like skinny fit - size up.",
+                "Average shirt with some issues. The material wrinkles very easily and the buttons feel cheap. Color matches the photo at least.",
+                "Had to return for sizing. Usually wear L but this runs very small. Customer service was helpful with the return process though.",
+                "Decent work shirt but has flaws. The stitching is uneven in places and the collar stays are flimsy. Acceptable for the sale price.",
+                "Good shirt for the office. Fits well in shoulders but sleeves run long. Had to get them shortened. Material is decent quality.",
+                "Second time buying this brand. Consistent sizing and good construction. The white is slightly see-through but expected at this price.",
+                "Nice dress shirt after alterations. Had to take in the sides and fix a loose button. The fabric quality is good for the price.",
+                "Mixed feelings about this purchase. The style is great but quality control needs work. Found a small tear near the pocket.",
+                "Three stars at best. The fabric pills easily and the collar doesn't stay crisp after washing. Not terrible but wouldn't buy again."
+            ],
+            'fake': [
+                "HORRIBLE SHIRT!!!! Worst purchase EVER!!!! Fell apart instantly!!!! Complete WASTE of money!!!!",
+                "PERFECT AMAZING quality!!!! Better than DESIGNER brands!!!! Everyone asks where I got it!!!! Buy TEN of them!!!!",
+                "TERRIBLE product!!!! Sizing is all WRONG!!!! Buttons falling OFF!!!! Company is SCAMMING everyone!!!!",
+                "MAGICAL shirt that makes you look like a CEO!!!! Better than ITALIAN design!!!! Will make you RICH!!!!",
+                "WORST EXPERIENCE!!!! Color is totally WRONG!!!! Sizing is for CHILDREN!!!! Don't waste your MONEY!!!!",
+                "REVOLUTIONARY clothing!!!! Makes you look like a MODEL!!!! Better than $5000 shirts!!!! Changed my LIFE!!!!",
+                "This shirt is GARBAGE!!!! Threads EVERYWHERE!!!! Looks like CHEAP COSTUME!!!! Return immediately!!!!",
+                "INCREDIBLE PERFECT fit!!!! Everyone COMPLIMENTS me!!!! Worth MORE than listed!!!! Buy ALL colors!!!!",
+                "PATHETIC quality!!!! Stitching is AWFUL!!!! Color bleeds in wash!!!! Company is a FRAUD!!!!",
+                "Most AMAZING shirt in EXISTENCE!!!! Fits like MAGIC!!!! Makes you look like a MILLIONAIRE!!!!"
+            ]
+        },
+        'womens_fashion': {
+            'real': [
+                "Had to return this dress. The size chart was misleading - ordered my usual medium but it was too tight across the chest. Quality seemed decent though.",
+                "Mixed feelings about this dress. The material is good quality and the color matches the photo, but the stitching came loose at the hem after one wash.",
+                "Beautiful design but has some issues. The zipper is a bit sticky and the fabric wrinkles easily. Good for special occasions but not everyday wear.",
+                "Disappointed with the quality for the price. The fabric is thinner than expected and started pilling after two washes. The style is nice but wouldn't buy again.",
+                "The dress looks exactly like the picture and fits well, but needed alterations. The hem was uneven and one button was loose. Local tailor fixed it easily.",
+                "Great dress for work meetings. Comfortable fit and the pockets are actually useful. Washes well but needs ironing. The navy color hasn't faded.",
+                "Second time buying this dress in different color. Consistent sizing and good quality. The belt loops could be stronger but otherwise well made.",
+                "Ordered two sizes to be safe. The larger size fit better. Material is nice but the light color is slightly see-through. Consider wearing a slip underneath.",
+                "Pretty dress but required some fixes. Had to sew a hook and eye above the zipper and reinforce a few seams. After that, it's perfect.",
+                "Nice everyday dress. The material is breathable and the cut is flattering. The only issue is the belt that came with it looks cheap - replaced it with my own."
+            ],
+            'fake': [
+                "DON'T BUY THIS HORRIBLE DRESS!!!! Completely RUINED my life!!!! Worst purchase EVER!!!! Material feels like GARBAGE!!!!",
+                "PERFECT AMAZING DRESS!!!! Looks better than a WEDDING GOWN!!!! Everyone STARES at me!!!! Buy TWENTY of them!!!!",
+                "TERRIBLE QUALITY!!!! Fell apart in 2 seconds!!!! Size chart is a LIE!!!! Company is SCAMMING everyone!!!!",
+                "MAGICAL dress that makes you look like a SUPERMODEL!!!! Better than PARIS FASHION!!!! Will make you FAMOUS!!!!",
+                "WORST EXPERIENCE EVER!!!! Color is COMPLETELY wrong!!!! Sizing is for DOLLS!!!! Total WASTE of money!!!!",
+                "REVOLUTIONARY FASHION!!!! Makes you look 20 years YOUNGER!!!! Better than DESIGNER brands!!!! Changed my LIFE!!!!",
+                "This dress is a JOKE!!!! Threads falling EVERYWHERE!!!! Looks like CHEAP COSTUME!!!! Return it NOW!!!!",
+                "INCREDIBLE PERFECT dress!!!! Everyone asks where I got it!!!! Worth MORE than the price!!!! Buy them ALL!!!!",
+                "PATHETIC quality!!!! Stitching is HORRIBLE!!!! Color bleeds EVERYWHERE!!!! Company is a SCAM!!!!",
+                "Most AMAZING dress in the UNIVERSE!!!! Fits like MAGIC!!!! Makes you look like a CELEBRITY!!!!"
+            ]
+        },
+        'shoes': {
+            'real': [
+                "Comfortable sneakers right out of the box. Good arch support and cushioning. True to size, though slightly narrow in the toe box.",
+                "Quality running shoes with good grip. Breathable mesh keeps feet cool during workouts. Heel cushioning is effective for high impact activities.",
+                "Nice casual shoes for everyday wear. Memory foam insole is comfortable for long walking. The style works well with both jeans and shorts.",
+                "Solid construction and good value. Have held up well after 3 months of regular use. Minor scuffing on the sides but nothing major.",
+                "Great walking shoes with good ankle support. Break-in period was minimal. Water resistant as claimed, tested in light rain."
+            ],
+            'fake': [
+                "BEST SHOES IN THE UNIVERSE!!!! Like walking on CLOUDS!!!! Never get tired EVER!!!! Will make you run like LIGHTNING!!!!",
+                "REVOLUTIONARY footwear!!!! Better than BAREFOOT!!!! Cures ALL foot problems!!!! Everyone NEEDS these NOW!!!!",
+                "MAGICAL comfort!!!! Makes you jump 100 feet HIGH!!!! Never wear out EVER!!!! Worth more than GOLD!!!!",
+                "INCREDIBLE shoes!!!! Better than $1000 brands!!!! Makes you run like an OLYMPIAN!!!! Buy ALL colors!!!!",
+                "PERFECT in every way!!!! Fits like HEAVEN!!!! Never needs cleaning!!!! Will change your LIFE FOREVER!!!!"
+            ]
+        },
+        'smartwatch': {
+            'real': [
+                "Good fitness tracking features and battery lasts about 2 days. Heart rate monitoring is accurate compared to my medical device. Screen is bright enough outdoors.",
+                "Nice smart notifications and exercise tracking. Sleep monitoring provides useful insights. The GPS can take a minute to connect but works well for runs.",
+                "Comfortable for all-day wear. Health features are comprehensive and the ECG function works as advertised. Charging is quick but would prefer longer battery life.",
+                "Great everyday smartwatch. Steps and workout tracking seem accurate. The always-on display is useful but does impact battery life significantly.",
+                "Solid build quality and responsive touch screen. App integration works well with phone. Water resistance is reliable for swimming. Sleep tracking could be more accurate."
+            ],
+            'fake': [
+                "BEST SMARTWATCH EVER!!!! Battery lasts for MONTHS!!!! More accurate than DOCTORS!!!! Will make you SUPERHUMAN!!!!",
+                "REVOLUTIONARY device!!!! Counts steps PERFECTLY!!!! Knows your thoughts BEFORE you think them!!!! Buy it NOW!!!!",
+                "MAGICAL technology!!!! Never needs charging!!!! Makes you instantly HEALTHY!!!! Better than a PERSONAL TRAINER!!!!",
+                "INCREDIBLE invention!!!! More features than a SPACESHIP!!!! Monitors EVERYTHING perfectly!!!! Worth any PRICE!!!!",
+                "PERFECT health companion!!!! Predicts the FUTURE!!!! More accurate than MEDICAL devices!!!! Changed my LIFE!!!!"
+            ]
+        },
+        'generic': {
+            'real': [
+                "Been using this product for about a month. Build quality is decent for the price point. Has minor issues but overall satisfied with the purchase.",
+                "Good value for money. Customer service responded quickly to my questions. Packaging was secure and delivery was on time.",
+                "Product works as advertised. Instructions were clear and setup was straightforward. Would recommend with some minor caveats.",
+                "Quality is consistent with the price range. Does what it's supposed to do well. Not perfect but meets my basic requirements.",
+                "Decent product that serves its purpose. No major issues after several weeks of use. Company was helpful with my inquiries."
+            ],
+            'fake': [
+                "BEST PRODUCT IN HISTORY!!!! Changed my ENTIRE LIFE!!!! Can't believe how PERFECT it is!!!! Everyone NEEDS this NOW!!!!",
+                "REVOLUTIONARY invention!!!! Works better than MAGIC!!!! No flaws EVER!!!! Worth selling your HOUSE for!!!!",
+                "INCREDIBLE product!!!! Does EVERYTHING perfectly!!!! Better than ALL competitors!!!! Buy it before it's GONE!!!!",
+                "AMAZING beyond words!!!! Changed the WORLD!!!! Makes other products look like TRASH!!!! PERFECT in every way!!!!",
+                "Most MAGICAL item ever created!!!! Will make you SUCCESSFUL!!!! Better than ANYTHING else!!!! Buy ALL of them!!!!"
+            ]
+        }
+    }
+    
+    # Use generic reviews for products without specific reviews
+    if product_type not in product_reviews:
+        product_type = 'generic'
+    
+    reviews = product_reviews[product_type]
+    real_reviews = reviews['real']
+    fake_reviews = reviews['fake']
     
     # Randomly select reviews to reach the desired count
     all_reviews = []
@@ -489,26 +622,6 @@ def get_simulated_reviews(count=10):
         })
     
     return pd.DataFrame(all_reviews)
-
-def create_wordcloud(text):
-    """
-    Create a word cloud from text
-    """
-    wordcloud = WordCloud(
-        width=800,
-        height=400,
-        background_color='white',
-        colormap='viridis',
-        max_words=100,
-        contour_width=3,
-        contour_color='steelblue'
-    ).generate(text)
-    
-    # Display the word cloud
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.imshow(wordcloud, interpolation='bilinear')
-    ax.axis('off')
-    return fig
 
 def generate_pdf_report(df, filename, metrics=None):
     """
@@ -749,12 +862,6 @@ def main():
                         </div>
                         """, unsafe_allow_html=True)
                     
-                    # Create word cloud
-                    st.subheader("Word Cloud")
-                    all_text = " ".join(results_df['processed_text'])
-                    fig = create_wordcloud(all_text)
-                    st.pyplot(fig)
-                    
                     # Generate PDF report
                     st.subheader("Download Report")
                     pdf_data = generate_pdf_report(results_df, "URL_Analysis", metrics)
@@ -911,58 +1018,80 @@ def main():
                             st.markdown("""
                             <style>
                             .review-table {
-                                border-collapse: separate;
-                                border-spacing: 0;
+                                border-collapse: collapse;
                                 width: 100%;
-                                border-radius: 10px;
-                                overflow: hidden;
-                                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-                                margin-bottom: 20px;
-                                font-family: 'Inter', sans-serif;
+                                background: white;
+                                margin: 20px 0;
+                                border: 1px solid #ddd;
                             }
                             .review-table th {
-                                background-color: #f0f2f6;
-                                color: #1e1e1e;
+                                background-color: #f8f9fa;
+                                color: #333;
                                 font-weight: 600;
                                 text-align: left;
-                                padding: 12px 15px;
-                                border-bottom: 1px solid #e0e0e0;
+                                padding: 12px 16px;
+                                border: 1px solid #ddd;
+                                font-size: 14px;
                             }
                             .review-table td {
-                                padding: 12px 15px;
-                                border-bottom: 1px solid #e0e0e0;
-                                vertical-align: middle;
+                                padding: 12px 16px;
+                                border: 1px solid #ddd;
+                                color: #333;
+                                font-size: 14px;
+                                line-height: 1.4;
                             }
-                            .review-table tr:nth-child(even) {
-                                background-color: #f8f9fa;
+                            .review-table tr:hover {
+                                background-color: #f5f5f5;
                             }
-                            .review-table tr:nth-child(odd) {
-                                background-color: #ffffff;
-                            }
-                            .review-table tr:last-child td {
-                                border-bottom: none;
+                            .review-text {
+                                color: #333;
                             }
                             .badge {
                                 display: inline-block;
-                                padding: 4px 8px;
+                                padding: 4px 12px;
                                 border-radius: 4px;
                                 font-weight: 500;
-                                font-size: 12px;
+                                font-size: 13px;
                                 text-align: center;
-                                min-width: 60px;
                             }
                             .badge-real {
-                                background-color: #4ECB71;
-                                color: white;
+                                background-color: #e8f5e9;
+                                color: #2e7d32;
+                                border: 1px solid #a5d6a7;
                             }
                             .badge-fake {
-                                background-color: #FF6B6B;
-                                color: white;
+                                background-color: #ffebee;
+                                color: #c62828;
+                                border: 1px solid #ef9a9a;
                             }
                             .confidence-container {
                                 display: flex;
                                 align-items: center;
-                                justify-content: flex-end;
+                                gap: 8px;
+                            }
+                            .confidence-bar-container {
+                                flex-grow: 1;
+                                height: 8px;
+                                background-color: #f0f0f0;
+                                border-radius: 4px;
+                                overflow: hidden;
+                                border: 1px solid #ddd;
+                            }
+                            .confidence-bar-real {
+                                height: 100%;
+                                background-color: #4caf50;
+                                border-radius: 4px;
+                            }
+                            .confidence-bar-fake {
+                                height: 100%;
+                                background-color: #f44336;
+                                border-radius: 4px;
+                            }
+                            .confidence-text {
+                                color: #666;
+                                font-weight: 500;
+                                min-width: 60px;
+                                text-align: right;
                             }
                             .confidence-bar-container {
                                 width: 100px;
@@ -992,15 +1121,16 @@ def main():
                             
                             # Create HTML table header
                             table_html = """
-                            <table class="review-table">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 60%;">Review</th>
-                                        <th style="width: 15%;">Prediction</th>
-                                        <th style="width: 25%;">Confidence</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                                <table class="review-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 60%;">Review Text</th>
+                                            <th style="width: 15%;">Classification</th>
+                                            <th style="width: 25%;">Confidence Score</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
                             """
                             
                             # Add rows to the table
@@ -1025,7 +1155,7 @@ def main():
                                 # Add row to table
                                 table_html += f"""
                                 <tr>
-                                    <td>{truncated_text}</td>
+                                    <td class="review-text" title="{safe_review_text}">{truncated_text}</td>
                                     <td><span class="badge {badge_class}">{badge_text}</span></td>
                                     <td>
                                         <div class="confidence-container">
@@ -1040,22 +1170,13 @@ def main():
                             
                             # Close the table
                             table_html += """
-                                </tbody>
-                            </table>
+                                    </tbody>
+                                </table>
+                            </div>
                             """
                             
                             # Display the table
                             st.components.v1.html(table_html, height=400, scrolling=True)
-                            
-                            # Improved Word Cloud section
-                            st.markdown("<h3 style='margin-top: 30px;'>Word Cloud Visualization</h3>", unsafe_allow_html=True)
-                            st.markdown("<div class='wordcloud-container'>", unsafe_allow_html=True)
-                            
-                            all_text = " ".join(results_df['processed_text'])
-                            fig = create_wordcloud(all_text)
-                            st.pyplot(fig)
-                            
-                            st.markdown("</div>", unsafe_allow_html=True)
                             
                             # Redesigned Download Report area
                             st.markdown("<div class='download-container'>", unsafe_allow_html=True)
